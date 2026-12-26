@@ -1,0 +1,14 @@
+{
+  "name": "pollido-expo",
+  "version": "0.1.2",
+  "description": "Pollido SDK for Expo apps: push notifications and in-app popups",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "app.plugin.js", "expo-module.config.json", "ios", "README.md"],
+  "keywords": ["expo", "react-native", "push", "pollido"],
+  "homepage": "https://developers.pollido.com",
+  "repository": { "type": "git", "url": "git+https://github.com/pollidoapp/pollido-expo.git" },
+  "license": "UNLICENSED",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "peerDependencies": { "expo": "*" }
+}
