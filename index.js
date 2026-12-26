@@ -1,6 +1,6 @@
 const { requireOptionalNativeModule } = require("expo-modules-core");
 
-// Android'de ve Expo Go'da native modül yoktur: fonksiyonlar sessizce hiçbir şey yapmaz
+// Expo Go'da native modül yoktur: fonksiyonlar sessizce hiçbir şey yapmaz
 const native = requireOptionalNativeModule("PollidoExpo");
 
 // undefined ve null alanlar gönderilmez

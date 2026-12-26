@@ -1,4 +1,4 @@
-// JS katmanı: native modül varken doğru iletir, yokken (Android, Expo Go) sessiz kalır
+// JS katmanı: native modül varken doğru iletir, yokken (Expo Go) sessiz kalır
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const Module = require("node:module");
