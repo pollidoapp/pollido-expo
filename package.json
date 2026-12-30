@@ -8,7 +8,7 @@
   "keywords": ["expo", "react-native", "push", "pollido"],
   "homepage": "https://developers.pollido.com",
   "repository": { "type": "git", "url": "git+https://github.com/pollidoapp/pollido-expo.git" },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "scripts": { "test": "node --test test/*.test.js" },
   "peerDependencies": { "expo": "*" }
 }
