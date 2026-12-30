@@ -1,7 +1,10 @@
 {
-  "platforms": ["apple"],
+  "platforms": ["apple", "android"],
   "apple": {
     "modules": ["PollidoExpoModule"],
     "appDelegateSubscribers": ["PollidoAppDelegateSubscriber"]
+  },
+  "android": {
+    "modules": ["com.pollido.expo.PollidoExpoModule"]
   }
 }

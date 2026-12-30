@@ -1,5 +1,6 @@
-// Expo config eklentisi: anahtarı ve iOS push ayarlarını uygulamaya yazar.
-//   ["pollido-expo", { "sdkKey": "pk_live_...", "pushImages": true }]
+// Expo config eklentisi: anahtarı ve push ayarlarını uygulamaya yazar.
+//   ["pollido-expo", { "sdkKey": "pk_live_...", "pushImages": true, "androidIcon": "./assets/bildirim.png" }]
+//   pushImages yalnızca iOS içindir (Android görseli kendisi gösterir), androidIcon yalnızca Android içindir.
 const fs = require("fs");
 const path = require("path");
 const {
@@ -7,6 +8,8 @@ const {
   withEntitlementsPlist,
   withDangerousMod,
   withXcodeProject,
+  withAndroidManifest,
+  AndroidConfig,
   createRunOncePlugin,
 } = require("expo/config-plugins");
 const pkg = require("./package.json");
@@ -14,7 +17,7 @@ const pkg = require("./package.json");
 const EXTENSION = "PollidoNotificationService";
 
 function readOptions(options) {
-  const { sdkKey, apiBase, pushImages = false } = options || {};
+  const { sdkKey, apiBase, pushImages = false, androidIcon } = options || {};
   if (typeof sdkKey !== "string" || !sdkKey.trim()) {
     throw new Error('pollido-expo: "sdkKey" gerekli. Pollido panelindeki public anahtarı (pk_...) yazın.');
   }
@@ -28,7 +31,10 @@ function readOptions(options) {
   if (apiBase !== undefined && !/^https?:\/\//.test(apiBase)) {
     throw new Error("pollido-expo: apiBase https:// ile başlayan bir adres olmalı.");
   }
-  return { sdkKey: key, apiBase, pushImages };
+  if (androidIcon !== undefined && !/\.png$/i.test(androidIcon)) {
+    throw new Error("pollido-expo: androidIcon bir .png dosyası olmalı (saydam zemin üzerinde beyaz, 96x96).");
+  }
+  return { sdkKey: key, apiBase, pushImages, androidIcon };
 }
 
 const withKeys = (config, { sdkKey, apiBase }) =>
@@ -149,9 +155,49 @@ function withEasExtension(config) {
   return config;
 }
 
+// Uygulamanın kendi adres şeması (giriş sağlayıcılarınınki değil): test cihazı QR kodu için
+function ownScheme(config) {
+  return [config.android?.scheme, config.scheme]
+    .flat()
+    .filter((x) => typeof x === "string")
+    .map((x) => x.toLowerCase())
+    .find((x) => /^[a-z][a-z0-9+.-]{1,39}$/.test(x) && !/^https?$|^fb\d|googleusercontent/.test(x));
+}
+
+const ICON = "pollido_notification_icon";
+const ICON_META = "com.google.firebase.messaging.default_notification_icon";
+
+const withAndroidKeys = (config, { sdkKey, apiBase, androidIcon }) =>
+  withAndroidManifest(config, (c) => {
+    const { getMainApplicationOrThrow, addMetaDataItemToMainApplication, removeMetaDataItemFromMainApplication } =
+      AndroidConfig.Manifest;
+    const app = getMainApplicationOrThrow(c.modResults);
+    const set = (name, value) =>
+      value ? addMetaDataItemToMainApplication(app, name, value) : removeMetaDataItemFromMainApplication(app, name);
+    set("com.pollido.sdk_key", sdkKey);
+    set("com.pollido.api_base", apiBase);
+    set("com.pollido.url_scheme", ownScheme(c));
+    // Başka bir eklenti (ör. expo-notifications) simge yazdıysa ona dokunulmaz
+    const exists = app["meta-data"]?.some((x) => x.$["android:name"] === ICON_META);
+    if (androidIcon && !exists) addMetaDataItemToMainApplication(app, ICON_META, `@drawable/${ICON}`, "resource");
+    return c;
+  });
+
+const withAndroidIcon = (config, { androidIcon }) =>
+  withDangerousMod(config, [
+    "android",
+    (c) => {
+      const dir = path.join(c.modRequest.platformProjectRoot, "app/src/main/res/drawable-xxxhdpi");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.copyFileSync(path.resolve(c.modRequest.projectRoot, androidIcon), path.join(dir, `${ICON}.png`));
+      return c;
+    },
+  ]);
+
 const withPollido = (config, options) => {
   const settings = readOptions(options);
-  config = withPushEntitlement(withKeys(config, settings));
+  config = withAndroidKeys(withPushEntitlement(withKeys(config, settings)), settings);
+  if (settings.androidIcon) config = withAndroidIcon(config, settings);
   if (settings.pushImages) {
     config = withEasExtension(withExtensionTarget(withExtensionFiles(config)));
   }
@@ -160,3 +206,4 @@ const withPollido = (config, options) => {
 
 module.exports = createRunOncePlugin(withPollido, pkg.name, pkg.version);
 module.exports.readOptions = readOptions;
+module.exports.ownScheme = ownScheme;

@@ -2,7 +2,7 @@
 export type PollidoProperties = Record<string, string | number | boolean>;
 
 export declare const Pollido: {
-  /** Native SDK bu ortamda var mı (Expo Go ve Android'de false). */
+  /** Native SDK bu ortamda var mı (Expo Go'da false). */
   readonly isAvailable: boolean;
   /** Kullanıcı giriş yapınca kendi sisteminizdeki kullanıcı numarasını gönderin. E-posta veya telefon göndermeyin. */
   identify(userId: string | number): void;

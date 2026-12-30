@@ -4,7 +4,7 @@
   "description": "Pollido SDK for Expo apps: push notifications and in-app popups",
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts", "app.plugin.js", "expo-module.config.json", "ios", "README.md"],
+  "files": ["index.js", "index.d.ts", "app.plugin.js", "expo-module.config.json", "ios", "android/build.gradle", "android/consumer-rules.pro", "android/src", "README.md"],
   "keywords": ["expo", "react-native", "push", "pollido"],
   "homepage": "https://developers.pollido.com",
   "repository": { "type": "git", "url": "git+https://github.com/pollidoapp/pollido-expo.git" },
